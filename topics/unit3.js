@@ -43,22 +43,20 @@
     { id: 18, topic: "Guess the word", level: 2, q: "It's ___! You can fly a kite!", options: ["windy", "rainy", "snowy", "cold"], answer: 0 },
 
     // ===== Model sentences (12) =====
-    // What's the weather like? It's windy and rainy.
+    // What's the weather like? It's windy and rainy. / It's hot and sunny.
     { id: 19, topic: "What's the weather like?", level: 3, img: "images/unit3/rainy.jpg", q: "What's the weather like?", options: ["It's rain.", "It's rainy.", "It rainy.", "They're rainy."], answer: 1 },
     { id: 20, topic: "What's the weather like?", level: 2, q: "___ the weather like? – It's sunny.", options: ["Who's", "Where's", "What's", "Whose"], answer: 2 },
     { id: 21, topic: "What's the weather like?", level: 3, img: "images/unit3/snowy.jpg", q: "What's the weather like?", options: ["It's hot and sunny.", "It's windy and rainy.", "They're cold and snowy.", "It's cold and snowy."], answer: 3 },
     { id: 22, topic: "What's the weather like?", level: 2, q: "Hi, Kevin! I'm at the beach. ___ hot!", options: ["It's", "It", "They're", "Is"], answer: 0 },
+    { id: 23, topic: "What's the weather like?", level: 3, img: "images/unit3/windy-rainy.jpg", q: "What's the weather like?", options: ["It's windy and rainy.", "It's hot and sunny.", "It's cold and snowy.", "It windy and rainy."], answer: 0 },
+    { id: 24, topic: "What's the weather like?", level: 3, img: "images/unit3/hot-sunny.jpg", q: "What's the weather like?", options: ["It's cold and snowy.", "It's windy and rainy.", "It's hot and sun.", "It's hot and sunny."], answer: 3 },
 
     // What are you doing right now? I'm roller skating. / We're fishing.
-    { id: 23, topic: "What are you doing?", level: 3, img: "images/unit3/roller-skate.jpg", q: "What are you doing right now?", options: ["I roller skating.", "I'm roller skate.", "I'm roller skates.", "I'm roller skating."], answer: 3 },
-    { id: 24, topic: "What are you doing?", level: 2, img: "images/unit3/fish.jpg", q: "What are you doing? – We're ___.", options: ["fish", "fishing", "fishes", "to fish"], answer: 1 },
-    { id: 25, topic: "What are you doing?", level: 3, img: "images/unit3/hike.jpg", q: "What are you doing right now?", options: ["I'm hike.", "I hiking.", "I'm hiking.", "I'm hikeing."], answer: 2 },
-    { id: 26, topic: "What are you doing?", level: 3, img: "images/unit3/ski.jpg", q: "What are you doing right now?", options: ["I'm sking.", "I'm skiing.", "I skiing.", "I'm ski."], answer: 1 },
-    { id: 27, topic: "What are you doing?", level: 2, q: "What ___ you doing right now?", options: ["is", "am", "are", "do"], answer: 2 },
-    { id: 28, topic: "What are you doing?", level: 3, q: "Put the words in order: doing / you / are / what / right now?", options: ["What you are doing right now?", "What are you doing right now?", "Are you what doing right now?", "What doing are you right now?"], answer: 1 },
-
-    // Are you fishing? Yes!
-    { id: 29, topic: "Are you…?", level: 3, q: "Are you fishing? – ___", options: ["Yes, I am.", "Yes, I do.", "Yes, I'm.", "Yes, you are."], answer: 0 },
-    { id: 30, topic: "Are you…?", level: 3, img: "images/unit3/ice-skate.jpg", q: "Are you roller skating?", options: ["Yes, I am.", "No, I'm not. I'm ice skating.", "No, I'm not. I'm surfing.", "Yes, I'm."], answer: 1 }
+    { id: 25, topic: "What are you doing?", level: 3, img: "images/unit3/roller-skate.jpg", q: "What are you doing right now?", options: ["I roller skating.", "I'm roller skate.", "I'm roller skates.", "I'm roller skating."], answer: 3 },
+    { id: 26, topic: "What are you doing?", level: 2, img: "images/unit3/fish.jpg", q: "What are you doing? – We're ___.", options: ["fish", "fishing", "fishes", "to fish"], answer: 1 },
+    { id: 27, topic: "What are you doing?", level: 3, img: "images/unit3/hike.jpg", q: "What are you doing right now?", options: ["I'm hike.", "I hiking.", "I'm hiking.", "I'm hikeing."], answer: 2 },
+    { id: 28, topic: "What are you doing?", level: 3, img: "images/unit3/ski.jpg", q: "What are you doing right now?", options: ["I'm sking.", "I'm skiing.", "I skiing.", "I'm ski."], answer: 1 },
+    { id: 29, topic: "What are you doing?", level: 2, q: "What ___ you doing right now?", options: ["is", "am", "are", "do"], answer: 2 },
+    { id: 30, topic: "What are you doing?", level: 3, q: "Put the words in order: doing / you / are / what / right now?", options: ["What you are doing right now?", "What are you doing right now?", "Are you what doing right now?", "What doing are you right now?"], answer: 1 }
   ]
 });
