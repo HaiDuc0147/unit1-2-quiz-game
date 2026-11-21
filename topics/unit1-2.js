@@ -1,13 +1,11 @@
 /*
-  Quiz data for Quiz Quest.
-  To make a new game, copy this folder and edit this file only.
-
-  Multiple choice:  { topic, q, options: [..4], answer: <index of correct option, 0 = A>, level, img? , cue? }
-  Write the answer: { topic, q, type: "write", answer: "Full sentence.", alt?: "Other accepted form", level, img?, cue? }
-  level 1 = easy (10 pts), 2 = medium (15 pts), 3 = hard (20 pts) when "By difficulty" points are chosen.
+  Topic: Share It 3 · Unit 1 & 2 (Family & Healthy Food).
+  See topics/unit3.js for the question format.
 */
-window.QUIZ = {
+(window.QUIZZES = window.QUIZZES || []).push({
   id: "share-it-3-unit1-2",
+  key: "unit1-2",
+  emoji: "👨‍👩‍👧🥕",
   title: "Unit 1 & 2 Review",
   subtitle: "Share It 3 · Family & Healthy Food",
   questions: [
@@ -59,4 +57,4 @@ window.QUIZ = {
     { id: 35, topic: "some / any", level: 2, q: "Are there any tomatoes? – Yes, ___.", options: ["there is", "there are", "there isn't", "there aren't"], answer: 1 },
     { id: 36, topic: "some / any", level: 2, q: "Is there any coffee? – No, ___.", options: ["there aren't", "there is", "there are", "there isn't"], answer: 3 }
   ]
-};
+});

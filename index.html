@@ -18,6 +18,10 @@
   <section id="setup" class="screen active">
     <div class="setup-card">
       <div class="logo">Quiz<span>Quest</span></div>
+      <div class="topic-row" id="topicRow">
+        <h3>Choose a topic</h3>
+        <div class="topics" id="topicCards"></div>
+      </div>
       <p class="subtitle" id="quizSubtitle"></p>
 
       <div class="teams-setup">
@@ -70,7 +74,9 @@
   <div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
   <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <script src="questions.js"></script>
+  <!-- Topics: one file each. Add a new topic file here. -->
+  <script src="topics/unit1-2.js"></script>
+  <script src="topics/unit3.js"></script>
   <script src="sounds.js"></script>
   <script src="game.js"></script>
 </body>

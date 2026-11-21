@@ -66,6 +66,24 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 }
 .subtitle { text-align: center; color: var(--muted); font-weight: 800; margin: 8px 0 22px; font-size: 18px; }
 
+/* Topic picker */
+.topic-row { margin: 18px 0 4px; }
+.topic-row h3 { margin: 0 0 10px; text-align: center; font-family: var(--display); font-weight: 600; font-size: 18px; color: var(--muted); }
+.topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.topic {
+  display: flex; align-items: center; gap: 14px; text-align: left; padding: 14px 16px;
+  border-radius: 22px; border: 3px solid var(--line); background: #faf9ff;
+  transition: transform .12s, border-color .12s, box-shadow .12s;
+}
+.topic:hover { transform: translateY(-2px); border-color: #cfc4ff; }
+.topic.sel { border-color: var(--violet); background: #f1edff; box-shadow: 0 8px 20px rgba(108, 77, 255, .25); }
+.t-emoji { font-size: 34px; line-height: 1; flex: none; }
+.t-text { display: flex; flex-direction: column; min-width: 0; }
+.t-text b { font-family: var(--display); font-weight: 600; font-size: 21px; color: var(--ink); }
+.t-text small { color: var(--muted); font-weight: 700; font-size: 14px; }
+.topic.sel .t-text b { color: var(--violet); }
+.topic-row:not(.hidden) + .subtitle { margin-top: 12px; }
+
 .teams-setup { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; margin-bottom: 18px; }
 .vs { font-family: var(--display); font-weight: 700; font-size: 26px; color: #c5bcff; }
 .team-setup { border-radius: 22px; padding: 14px 16px; border: 3px solid; }

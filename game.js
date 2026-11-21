@@ -1,8 +1,9 @@
 (() => {
   'use strict';
 
-  const QUIZ = window.QUIZ;
-  const QMAP = Object.fromEntries(QUIZ.questions.map(q => [q.id, q]));
+  // Topics register themselves in window.QUIZZES (see topics/*.js).
+  const QUIZZES = window.QUIZZES || [];
+  let QUIZ, QMAP, STORE;
   const $ = (s, el = document) => el.querySelector(s);
 
   const AVATARS = ['🦊', '🐼', '🐯', '🐸', '🦄', '🐙', '🐧', '🦁'];
@@ -23,7 +24,6 @@
     ['#7b5cff', '#a46bff'], ['#2f7bff', '#4cc4ff'], ['#ff4f9a', '#ff8ac0'],
     ['#5a46e8', '#3fb4ff'], ['#c04dff', '#ff6fb5'], ['#2a9df4', '#6a5cff'],
   ];
-  const STORE = 'quizquest:' + (QUIZ.id || 'default');
 
   // Surprise cards. apply() changes the game and returns score changes [[team, delta], ...] for the floating numbers.
   const SPECIALS = {
@@ -68,14 +68,41 @@
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
   const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const load = key => { try { return JSON.parse(localStorage.getItem(STORE + ':' + key)); } catch (e) { return null; } };
-  const store = (key, val) => { try { val == null ? localStorage.removeItem(STORE + ':' + key) : localStorage.setItem(STORE + ':' + key, JSON.stringify(val)); } catch (e) { /* storage blocked */ } };
+  // Raw keys are shared by every topic; load/store keys are per topic (saved game).
+  const loadRaw = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const storeRaw = (k, val) => { try { val == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(val)); } catch (e) { /* storage blocked */ } };
+  const load = key => loadRaw(STORE + ':' + key);
+  const store = (key, val) => storeRaw(STORE + ':' + key, val);
 
-  // ---------- Settings ----------
+  // ---------- Topic ----------
+  const topicKey = q => q.key || q.id;
+  function setQuiz(q) {
+    QUIZ = q;
+    QMAP = Object.fromEntries(q.questions.map(x => [x.id, x]));
+    STORE = 'quizquest:' + (q.id || 'default');
+    document.title = 'Quiz Quest · ' + q.title;
+  }
+  // The link picks the topic (index.html?topic=unit3); otherwise the last one used.
+  function initialQuiz() {
+    const want = new URLSearchParams(location.search).get('topic') || loadRaw('quizquest:topic');
+    return QUIZZES.find(q => topicKey(q) === want || q.id === want) || QUIZZES[0];
+  }
+  function chooseQuiz(q) {
+    setQuiz(q);
+    storeRaw('quizquest:topic', topicKey(q));
+    const url = new URL(location.href);
+    url.searchParams.set('topic', topicKey(q));
+    history.replaceState(null, '', url);
+  }
+  setQuiz(initialQuiz());
+
+  // ---------- Settings (shared by all topics) ----------
+  const SETTINGS_KEY = 'quizquest:settings';
   const settings = Object.assign({
     teams: [{ name: 'Team 1', avatar: '🦊' }, { name: 'Team 2', avatar: '🐼' }],
     size: 16, specials: 'some', points: 'mystery', timer: 0, sound: true,
-  }, load('settings') || {});
+  }, loadRaw(SETTINGS_KEY) || load('settings') || {});
+  const saveSettings = () => storeRaw(SETTINGS_KEY, settings);
 
   let G = null;          // current game
   let current = null;    // { index, revealed }
@@ -166,8 +193,24 @@
     });
   }
 
+  function renderTopics() {
+    const box = $('#topicCards');
+    $('#topicRow').classList.toggle('hidden', QUIZZES.length < 2);
+    $('#quizSubtitle').textContent = `${QUIZ.subtitle} · ${QUIZ.questions.length} questions`;
+    box.innerHTML = '';
+    QUIZZES.forEach(q => {
+      const b = document.createElement('button');
+      b.className = 'topic' + (q === QUIZ ? ' sel' : '');
+      b.setAttribute('aria-pressed', q === QUIZ);
+      b.innerHTML = `<span class="t-emoji">${esc(q.emoji || '📚')}</span>
+        <span class="t-text"><b>${esc(q.title)}</b><small>${esc(q.subtitle || '')}</small><small>${q.questions.length} questions</small></span>`;
+      b.addEventListener('click', () => { if (q !== QUIZ) { chooseQuiz(q); sfx.click(); renderSetup(); } });
+      box.appendChild(b);
+    });
+  }
+
   function renderSetup() {
-    $('#quizSubtitle').textContent = `${QUIZ.title} · ${QUIZ.subtitle} · ${QUIZ.questions.length} questions`;
+    renderTopics();
     [0, 1].forEach(t => {
       const inp = $('#name' + t);
       if (document.activeElement !== inp) inp.value = settings.teams[t].name;
@@ -197,12 +240,12 @@
     const left = saved && !saved.over ? saved.cards.filter(c => !c.opened).length : 0;
     $('#resumeBtn').classList.toggle('hidden', !left);
     if (left) $('#resumeBtn').textContent = `↩ Resume last game (${left} cards left)`;
-    store('settings', settings);
+    saveSettings();
   }
 
   [0, 1].forEach(t => $('#name' + t).addEventListener('input', e => {
     settings.teams[t].name = e.target.value.trim() || `Team ${t + 1}`;
-    store('settings', settings);
+    saveSettings();
   }));
 
   $('#startBtn').addEventListener('click', () => { newGame(); startGame(); });
@@ -536,7 +579,7 @@
 
   // ---------- Toolbar ----------
   function soundIcon() { $('#soundBtn').textContent = settings.sound ? '🔊' : '🔇'; }
-  $('#soundBtn').addEventListener('click', () => { settings.sound = !settings.sound; store('settings', settings); soundIcon(); sfx.click(); });
+  $('#soundBtn').addEventListener('click', () => { settings.sound = !settings.sound; saveSettings(); soundIcon(); sfx.click(); });
   $('#fsBtn').addEventListener('click', () => {
     if (document.fullscreenElement) document.exitFullscreen();
     else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
