@@ -119,11 +119,14 @@ window.createSounds = function (isOn) {
       noise(0, 0.5, { from: 500, to: 4000, vol: 0.08 });
       bell(N(84), 0.5, 0.12);
     }),
-    rocket: play(() => { // slide whistle up + whoosh + ping
-      tone(300, 0, 0.9, { vol: 0.16, slide: 1600, slideTime: 0.85 });
-      noise(0, 1, { from: 300, to: 5000, vol: 0.12, attack: 0.3 });
-      bell(N(91), 0.9, 0.14);
-      bell(N(96), 1, 0.12);
+    coin: play(() => { // spinning coin: quick shimmering pings that slow down, then a "ting"
+      let t = 0;
+      for (let i = 0; i < 13; i++) { bell(N(i % 2 ? 96 : 91), t, 0.06, 0.2); t += 0.07 + i * 0.008; }
+      bell(N(100), 1.55, 0.14, 0.8);
+    }),
+    tails: play(() => { // soft "aww"
+      tone(N(67), 0, 0.25, { type: 'triangle', vol: 0.18, slide: N(65), lp: 1800 });
+      tone(N(64), 0.26, 0.5, { type: 'triangle', vol: 0.18, slide: N(60), slideTime: 0.45, lp: 1800 });
     }),
     again: play(() => { // balloon pop + boing + two happy notes
       noise(0, 0.06, { filter: 'highpass', from: 1500, vol: 0.35 });

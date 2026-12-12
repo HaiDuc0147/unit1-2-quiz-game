@@ -159,12 +159,6 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .team-panel:hover .adj { opacity: 1; }
 .adj button { background: rgba(255, 255, 255, .25); border-radius: 10px; padding: 2px 10px; font-weight: 800; font-size: 14px; color: #fff; }
 .adj button:hover { background: rgba(255, 255, 255, .4); }
-.rocket {
-  position: absolute; top: -10px; padding: 2px 10px; border-radius: 999px; font-family: var(--display); font-weight: 700;
-  font-size: 15px; background: var(--gold); color: #5a3a00; box-shadow: 0 4px 10px rgba(0, 0, 0, .2);
-}
-.t0 .rocket { right: 14px; }
-.t1 .rocket { left: 14px; }
 .float {
   position: absolute; top: 4px; font-family: var(--display); font-weight: 700; font-size: 40px; pointer-events: none;
   text-shadow: 0 3px 0 rgba(0, 0, 0, .2); animation: floatUp 1.4s ease-out forwards; z-index: 5;
@@ -344,6 +338,20 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 @keyframes spin-in { from { transform: scale(0) rotate(-200deg); } }
 .special.shake .sp-emoji { animation: spin-in .9s cubic-bezier(.2, 1.5, .4, 1), shake .5s .9s 2; }
 @keyframes shake { 25% { transform: translateX(-12px) rotate(-8deg); } 75% { transform: translateX(12px) rotate(8deg); } }
+.coin-wrap { perspective: 900px; margin: 14px 0; display: flex; justify-content: center; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .25)); }
+.coin { width: clamp(130px, 18vw, 180px); aspect-ratio: 1; position: relative; transform-style: preserve-3d; transition: transform 1.6s cubic-bezier(.2, .7, .3, 1); }
+.coin .face {
+  position: absolute; inset: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 7px solid #ffe07a;
+  background: radial-gradient(circle at 30% 28%, #fff1a8, #f7b900 60%, #d18f00); color: #6b4200;
+}
+.coin .face.back { transform: rotateY(180deg); }
+.coin .face span { font-size: clamp(54px, 8vw, 78px); line-height: 1; }
+.coin .face small { font-family: var(--display); font-weight: 700; font-size: clamp(15px, 2vw, 20px); letter-spacing: 2px; }
+.coin-picks { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.coin-picks.hidden { display: none; }
+.coin-pick:disabled { opacity: .45; cursor: default; }
+.coin-pick.chosen { opacity: 1; outline: 5px solid #ffe07a; }
 .sp-title { font-family: var(--display); font-weight: 700; font-size: clamp(38px, 6vw, 60px); line-height: 1; text-shadow: 0 4px 0 rgba(0, 0, 0, .15); }
 .sp-text { font-size: clamp(22px, 2.8vw, 30px); font-weight: 800; margin: 14px 0 26px; }
 .sp-text b { font-family: var(--display); font-weight: 700; }

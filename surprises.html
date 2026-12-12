@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz Quest · Surprise cards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1f1640; --muted: #6d6694; --line: #e7e2ff; --violet: #6c4dff;
+      --display: "Fredoka", "Nunito", system-ui, sans-serif; --text: "Nunito", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--text); color: var(--ink); background: #f5f3ff; }
+    header {
+      background: #fff; border-bottom: 2px solid var(--line);
+      padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+    }
+    h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 28px; color: var(--violet); }
+    h1 span { color: var(--ink); font-weight: 600; }
+    header a {
+      margin-left: auto; text-decoration: none; font: 600 16px var(--display); color: var(--ink);
+      padding: 8px 16px; border-radius: 999px; border: 2px solid var(--line); background: #faf9ff;
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 20px 24px 60px; }
+    .lead { color: var(--muted); font-weight: 800; margin: 0 0 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+    .card {
+      border-radius: 26px; padding: 22px; color: #fff; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      box-shadow: 0 10px 24px rgba(40, 20, 120, .18);
+    }
+    .emoji { font-size: 76px; line-height: 1; }
+    .card h2 { margin: 4px 0 0; font: 700 30px var(--display); }
+    .card p { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.35; }
+    .tags { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: auto; padding-top: 10px; }
+    .tag { font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .22); }
+    h3 { font: 600 22px var(--display); margin: 34px 0 12px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 2px solid var(--line); border-radius: 18px; overflow: hidden; }
+    th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 700; }
+    th { font-family: var(--display); font-weight: 600; color: var(--muted); background: #faf9ff; }
+    tr:last-child td { border-bottom: 0; }
+    ul { margin: 0; padding-left: 22px; font-weight: 700; line-height: 1.7; }
+    @media print { header a { display: none; } body { background: #fff; } .card { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Quiz<span>Quest</span> · Surprise cards</h1>
+    <a href="index.html">▶ Play</a>
+  </header>
+  <main>
+    <p class="lead">7 surprise cards are hidden among the numbered cards. They are the same for every topic.</p>
+    <div class="grid" id="grid"></div>
+
+    <h3>How many surprise cards?</h3>
+    <table>
+      <tr><th>Setting</th><th>Share of the board</th><th>16-card board</th><th>36-card board</th></tr>
+      <tr><td>None</td><td>0%</td><td>16 questions</td><td>36 questions</td></tr>
+      <tr><td>Some ✨ (default)</td><td>about 20%</td><td>13 questions + 3 surprises</td><td>29 questions + 7 surprises</td></tr>
+      <tr><td>Lots 🎉</td><td>about 35%</td><td>10 questions + 6 surprises</td><td>23 questions + 13 surprises</td></tr>
+    </table>
+
+    <h3>Good to know</h3>
+    <ul>
+      <li>After a surprise card the turn passes to the other team, except 🎈 Free Turn.</li>
+      <li>The points on ⭐ 💣 🎁 🧲 are chosen at random: 5, 10, 15, 20 or 25.</li>
+      <li>🪙 Coin Flip: the team says “Heads!” or “Tails!”, you tap that button, the coin spins, then press “Okay!”. A right guess is always 15 points.</li>
+      <li>A score never goes below zero.</li>
+      <li>If you pick more cards than the topic has questions, the extra cards all become surprises.</li>
+    </ul>
+  </main>
+  <script>
+    // Mirrors SPECIALS in game.js (weights add up to 14).
+    const CARDS = [
+      { emoji: '⭐', title: 'Lucky Star!', s: ['#ffb000', '#ff7a2f'], weight: 3, text: 'Your team gets <b>bonus points</b>!', tags: ['+5 to +25 points', 'Good for you'] },
+      { emoji: '💣', title: 'Boom!', s: ['#4b4e6d', '#22223b'], weight: 2, text: 'Oh no! Your team <b>loses points</b>. The screen shakes.', tags: ['−5 to −25 points', 'Bad luck'] },
+      { emoji: '🎁', title: 'Be Kind!', s: ['#ff5fa2', '#c04dff'], weight: 2, text: 'Your team <b>gives points</b> to the other team.', tags: ['Other team +5 to +25', 'Good for them'] },
+      { emoji: '🧲', title: 'Magnet!', s: ['#ff4d6d', '#7b2cbf'], weight: 2, text: 'Your team <b>pulls points away</b> from the other team!', tags: ['Take 5 to 25 points', 'Good for you'] },
+      { emoji: '🪙', title: 'Coin Flip!', s: ['#3a6dff', '#00c2a8'], weight: 2, text: 'Pick <b>heads</b> or <b>tails</b>, then flip! A right guess wins 15 points.', tags: ['Right guess +15', 'Wrong guess 0'] },
+      { emoji: '🎈', title: 'Free Turn!', s: ['#20c997', '#2f7bff'], weight: 2, text: 'Your team <b>picks another card</b> right now!', tags: ['Extra turn', 'Good for you'] },
+      { emoji: '🔄', title: 'Switcheroo!', s: ['#00b4d8', '#3a0ca3'], weight: 1, text: 'Both teams <b>swap</b> their scores!', tags: ['Swap scores', 'Rarest card'] },
+    ];
+    document.getElementById('grid').innerHTML = CARDS.map(c => `
+      <div class="card" style="background: linear-gradient(135deg, ${c.s[0]}, ${c.s[1]})">
+        <div class="emoji">${c.emoji}</div>
+        <h2>${c.title}</h2>
+        <p>${c.text}</p>
+        <div class="tags">${c.tags.map(t => `<span class="tag">${t}</span>`).join('')}<span class="tag">${c.weight} in 14</span></div>
+      </div>`).join('');
+  </script>
+</body>
+</html>

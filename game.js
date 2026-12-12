@@ -20,6 +20,7 @@
   const TIMERS = [0, 20, 30, 60];
   const LEVEL_PTS = { 1: 10, 2: 15, 3: 20 };
   const MYSTERY_PTS = [5, 10, 15, 20, 25];
+  const COIN_PTS = 15;
   const CARD_COLORS = [
     ['#7b5cff', '#a46bff'], ['#2f7bff', '#4cc4ff'], ['#ff4f9a', '#ff8ac0'],
     ['#5a46e8', '#3fb4ff'], ['#c04dff', '#ff6fb5'], ['#2a9df4', '#6a5cff'],
@@ -52,10 +53,10 @@
       text: () => `Both teams <b>swap</b> their scores!`,
       apply: (g) => { const [x, y] = g.scores; g.scores = [y, x]; return [[0, y - x], [1, x - y]]; },
     },
-    rocket: {
-      emoji: '🚀', title: 'Rocket Boost!', s: ['#3a6dff', '#00c2a8'], weight: 2, good: true,
-      text: (t) => `<b>${t}</b>'s next correct answer is worth <b>DOUBLE</b> points!`,
-      apply: (g, a) => { g.double[a] = true; return []; },
+    coin: {
+      emoji: '🪙', title: 'Coin Flip!', s: ['#3a6dff', '#00c2a8'], weight: 2, good: true, flip: true,
+      text: (t) => `<b>${t}</b>, heads or tails?<br>Guess right for <b>+${COIN_PTS}</b> points!`,
+      apply: (g, a, b, n, c) => { if (c.flip !== c.pick) return []; g.scores[a] += COIN_PTS; return [[a, COIN_PTS]]; },
     },
     again: {
       emoji: '🎈', title: 'Free Turn!', s: ['#20c997', '#2f7bff'], weight: 2, keepTurn: true, good: true,
@@ -174,7 +175,7 @@
     shuffle(cards).forEach(c => { c.opened = false; c.result = null; });
     G = {
       teams: settings.teams.map(t => ({ ...t })), timer: settings.timer,
-      cards, scores: [0, 0], double: [false, false], turn: Math.random() < 0.5 ? 0 : 1, over: false,
+      cards, scores: [0, 0], turn: Math.random() < 0.5 ? 0 : 1, over: false,
     };
     save();
   }
@@ -249,7 +250,11 @@
   }));
 
   $('#startBtn').addEventListener('click', () => { newGame(); startGame(); });
-  $('#resumeBtn').addEventListener('click', () => { G = load('game'); startGame(); });
+  $('#resumeBtn').addEventListener('click', () => {
+    G = load('game');
+    G.cards.forEach(c => { if (c.sp === 'rocket') c.sp = 'coin'; });   // games saved before Coin Flip replaced Rocket Boost
+    startGame();
+  });
 
   // ---------- Game screen ----------
   function show(id) {
@@ -272,8 +277,7 @@
       p.innerHTML = `
         <div class="avatar">${team.avatar}</div>
         <div class="tinfo"><div class="tname">${esc(team.name)}</div><div class="tscore">${G.scores[t]}</div></div>
-        <div class="adj"><button data-d="5" title="Add 5 points">+5</button><button data-d="-5" title="Take away 5 points">−5</button></div>
-        ${G.double[t] ? '<div class="rocket">🚀 ×2 next</div>' : ''}`;
+        <div class="adj"><button data-d="5" title="Add 5 points">+5</button><button data-d="-5" title="Take away 5 points">−5</button></div>`;
       deltas.filter(d => d[0] === t && d[1]).forEach(([, d]) => {
         const f = document.createElement('div');
         f.className = 'float ' + (d > 0 ? 'plus' : 'minus');
@@ -389,7 +393,6 @@
 
   function showQuestion(i) {
     const c = G.cards[i], q = QMAP[c.qid], t = G.turn, team = G.teams[t];
-    const dbl = G.double[t];
     const pts = c.points * (dbl ? 2 : 1);
     const opts = q.options
       ? `<div class="opts">${q.options.map((o, k) => `<button class="opt o${k}${k === q.answer ? ' correct' : ''}" data-k="${k}"><span class="letter">${'ABCD'[k]}</span>${esc(o)}</button>`).join('')}</div>`
@@ -398,7 +401,7 @@
       <div class="m-head">
         <span class="pill m-num">Card ${i + 1}</span>
         <span class="pill m-topic">${esc(q.topic)}</span>
-        <span class="pill m-pts">⭐ ${c.points} points${dbl ? ' <b>×2 🚀</b>' : ''}</span>
+        <span class="pill m-pts">⭐ ${c.points} points</span>
         <button class="m-close" title="Close (card stays hidden)">✕</button>
       </div>
       <div class="m-turn">${team.avatar} <b>${esc(team.name)}</b> is answering</div>
@@ -452,8 +455,7 @@
     card.classList.add('revealed');
     let gained = 0, msg;
     if (result) {
-      gained = c.points * (G.double[t] ? 2 : 1);
-      G.double[t] = false;
+      gained = c.points;
       G.scores[t] += gained;
       sfx.correct();
       setTimeout(sfx.coins, 550);
@@ -493,28 +495,69 @@
     closeModal();
   }
 
+  const COIN_HTML = `<div class="coin-wrap"><div class="coin">
+    <div class="face"><span>😀</span><small>HEADS</small></div>
+    <div class="face back"><span>🐾</span><small>TAILS</small></div></div></div>`;
+
   function showSpecial(i) {
     const c = G.cards[i], sp = SPECIALS[c.sp], a = G.turn, b = 1 - a;
     const ta = `${G.teams[a].avatar} ${esc(G.teams[a].name)}`, tb = `${G.teams[b].avatar} ${esc(G.teams[b].name)}`;
     const card = openModal(`
       <div class="sp-label">Surprise card ${i + 1}</div>
-      <div class="sp-emoji">${sp.emoji}</div>
+      ${sp.flip ? COIN_HTML : `<div class="sp-emoji">${sp.emoji}</div>`}
       <div class="sp-title">${sp.title}</div>
       <div class="sp-text">${sp.text(ta, tb, c.amount)}</div>
-      <button class="btn big light sp-ok">Okay! ✨</button>`, 'special' + (sp.shake ? ' shake' : ''));
+      ${sp.flip ? `<div class="coin-picks"><button class="btn big light coin-pick" data-side="heads">😀 Heads</button><button class="btn big light coin-pick" data-side="tails">🐾 Tails</button></div>` : ''}
+      <button class="btn big light sp-ok${sp.flip ? ' hidden' : ''}">Okay! ✨</button>`, 'special' + (sp.shake ? ' shake' : ''));
     card.style.setProperty('--s1', sp.s[0]);
     card.style.setProperty('--s2', sp.s[1]);
+    card.querySelector('.sp-ok').addEventListener('click', applySpecial);
+    if (sp.flip) {
+      card.querySelectorAll('.coin-pick').forEach(b => b.addEventListener('click', () => flipCoin(i, b.dataset.side)));
+      if (c.flip) showCoinResult(i, false);   // already flipped (reopened): show the result
+      return;
+    }
     setTimeout(() => {
       if (current && current.index === i) sfx[c.sp]();
       if (!sp.shake) confetti.burst(90);
     }, 450);
-    card.querySelector('.sp-ok').addEventListener('click', applySpecial);
+  }
+
+  // Coin Flip: the team picks a side, the coin flips, then "Okay!" gives the points for a right guess.
+  function flipCoin(i, side) {
+    const c = G.cards[i];
+    if (c.flip || current.flipping) return;
+    c.pick = side;
+    c.flip = Math.random() < 0.5 ? 'heads' : 'tails';
+    save();
+    current.flipping = true;
+    const card = $('#modalCard');
+    card.querySelectorAll('.coin-pick').forEach(b => { b.disabled = true; b.classList.toggle('chosen', b.dataset.side === side); });
+    card.querySelector('.sp-title').textContent = side === 'heads' ? 'You say heads…' : 'You say tails…';
+    card.querySelector('.coin').style.transform = `rotateY(${c.flip === 'heads' ? 1800 : 1980}deg)`;
+    sfx.coin();
+    setTimeout(() => { if (current && current.index === i) showCoinResult(i, true); }, 1700);
+  }
+
+  function showCoinResult(i, fresh) {
+    const c = G.cards[i], a = G.turn, heads = c.flip === 'heads', win = c.flip === c.pick;
+    const card = $('#modalCard'), coin = card.querySelector('.coin');
+    current.flipping = false;
+    if (!fresh) { coin.style.transition = 'none'; coin.style.transform = `rotateY(${heads ? 0 : 180}deg)`; }
+    card.querySelector('.sp-title').textContent = (heads ? "It's heads!" : "It's tails!");
+    card.querySelector('.sp-text').innerHTML = win
+      ? `Great guess! <b>${G.teams[a].avatar} ${esc(G.teams[a].name)}</b> gets <b>+${COIN_PTS}</b> points!`
+      : `You said <b>${c.pick}</b>. No points this time. Good try!`;
+    card.querySelector('.coin-picks').classList.add('hidden');
+    card.querySelector('.sp-ok').classList.remove('hidden');
+    if (fresh) { if (win) { sfx.star(); confetti.burst(90); } else sfx.tails(); }
   }
 
   function applySpecial() {
-    if (!current) return;
+    if (!current || current.flipping) return;
     const i = current.index, c = G.cards[i], sp = SPECIALS[c.sp], a = G.turn;
-    const deltas = sp.apply(G, a, 1 - a, c.amount);
+    if (sp.flip && !c.flip) return;   // the team must pick heads or tails first
+    const deltas = sp.apply(G, a, 1 - a, c.amount, c);
     c.opened = true;
     c.result = { team: a, sp: c.sp };
     closeModal();
@@ -599,6 +642,7 @@
     const k = e.key.toLowerCase();
     if (c.kind === 'sp') {
       if (k === 'enter' || k === ' ') { e.preventDefault(); applySpecial(); }
+      else if (SPECIALS[c.sp].flip && (k === 'h' || k === 't')) flipCoin(current.index, k === 'h' ? 'heads' : 'tails');
       return;
     }
     if (k === ' ' || k === 'enter') {

@@ -17,7 +17,7 @@ A two-team classroom quiz board game for the projector. Pick the topic on the fi
 2. A team picks a number. Tap the option the team says: the answer is revealed and points are given automatically, with a sound.
    (Or use ✓ Correct / ✗ Not this time, or 👀 Show answer for no points.)
 3. Press Next ▶. Turns switch automatically.
-4. Surprise cards: ⭐ bonus, 💣 lose points, 🎁 give points, 🧲 take points, 🔄 swap scores, 🚀 double next answer, 🎈 free turn.
+4. Surprise cards: ⭐ bonus, 💣 lose points, 🎁 give points, 🧲 take points, 🔄 swap scores, 🪙 coin flip (guess heads or tails for +15), 🎈 free turn.
 
 Teacher shortcuts: `1`–`4` team's answer · `C` correct · `X` not this time · `Space` show answer / next · `Esc` close.
 Hover a team's score to add or take away 5 points by hand. The game saves itself (one saved game per topic), so a refresh can be resumed.
