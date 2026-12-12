@@ -393,7 +393,7 @@
 
   function showQuestion(i) {
     const c = G.cards[i], q = QMAP[c.qid], t = G.turn, team = G.teams[t];
-    const pts = c.points * (dbl ? 2 : 1);
+    const pts = c.points;
     const opts = q.options
       ? `<div class="opts">${q.options.map((o, k) => `<button class="opt o${k}${k === q.answer ? ' correct' : ''}" data-k="${k}"><span class="letter">${'ABCD'[k]}</span>${esc(o)}</button>`).join('')}</div>`
       : `<div class="m-write"><span class="ph">✍️ Write the full answer!</span><span class="ans">${esc(q.answer)}</span>${q.alt ? `<small>also correct: ${esc(q.alt)}</small>` : ''}</div>`;
