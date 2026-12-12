@@ -1,0 +1,97 @@
+{
+  "fly-a-kite": {
+    "key": "fly-a-kite",
+    "idx": 8,
+    "source_url": "https://static.vecteezy.com/system/resources/previews/060/665/580/non_2x/charming-chibi-girl-flying-a-colorful-kite-in-a-sunny-park-whimsical-illustration-cheerful-vibes-free-png.png"
+  },
+  "play-hide-and-seek": {
+    "key": "play-hide-and-seek",
+    "idx": 3,
+    "source_url": "https://static.vecteezy.com/system/resources/previews/079/709/824/non_2x/children-playing-hide-and-seek-outdoors-vector.jpg"
+  },
+  "have-a-snack": {
+    "key": "have-a-snack",
+    "idx": 0,
+    "source_url": "https://www.rutinerad.se/visual-support/boy-biting-into-cookie.jpg"
+  },
+  "take-a-nap": {
+    "key": "take-a-nap",
+    "idx": 4,
+    "source_url": "https://thumbs.dreamstime.com/z/peaceful-cartoon-girl-sleeping-sofa-serene-illustration-young-wearing-hijab-peacefully-wrapped-blanket-resting-her-441091874.jpg"
+  },
+  "use-the-internet": {
+    "key": "use-the-internet",
+    "idx": 1,
+    "source_url": "https://static.vecteezy.com/system/resources/previews/026/234/965/non_2x/cute-kids-surfing-internet-vector.jpg"
+  },
+  "practice-the-piano": {
+    "key": "practice-the-piano",
+    "idx": 2,
+    "source_url": "https://static.vecteezy.com/system/resources/previews/024/359/974/non_2x/hobby-class-a-boy-learning-to-play-the-piano-vector.jpg"
+  },
+  "do-homework": {
+    "key": "do-homework",
+    "idx": 0,
+    "source_url": "https://static.vecteezy.com/system/resources/previews/074/215/786/non_2x/illustration-of-children-studying-at-his-desk-a-child-working-on-his-homework-at-his-desk-a-child-writing-on-a-piece-of-paper-vector.jpg"
+  },
+  "wash-the-dishes": {
+    "key": "wash-the-dishes",
+    "idx": 0,
+    "source_url": "https://thumbs.dreamstime.com/z/illustration-girl-washing-dishes-girl-washing-dishes-102742619.jpg"
+  },
+  "dry-the-dishes": {
+    "key": "dry-the-dishes",
+    "idx": 0,
+    "source_url": "https://cdn.pixabay.com/photo/2023/08/07/17/49/actions-8175613_1280.png"
+  },
+  "set-the-table": {
+    "key": "set2",
+    "idx": 2,
+    "source_url": "https://www.rutinerad.se/visual-support/boy-placing-fork-beside-blue-plate.jpg"
+  },
+  "clear-the-table": {
+    "key": "clear2",
+    "idx": 5,
+    "source_url": "https://api.assistivecards.com/activities/assets/clearing-the-table.png"
+  },
+  "sweep-the-floor": {
+    "key": "sweep-the-floor",
+    "idx": 3,
+    "source_url": "https://thumbs.dreamstime.com/z/boy-sweeping-floor-broom-cleaning-dust-boy-sweeping-floor-broom-cleaning-dust-ai-generated-487982013.jpg"
+  },
+  "feed-the-fish": {
+    "key": "feed-the-fish",
+    "idx": 3,
+    "source_url": "https://st3.depositphotos.com/3440865/17836/v/1600/depositphotos_178363514-stock-illustration-illustration-of-cute-little-girl.jpg"
+  },
+  "look-after-the-baby": {
+    "key": "look-after-the-baby",
+    "idx": 8,
+    "source_url": "https://i.etsystatic.com/50820585/r/il/e0601c/7392128701/il_fullxfull.7392128701_2031.jpg"
+  },
+  "they-do-homework": {
+    "key": "they-homework",
+    "idx": 3,
+    "source_url": "https://thumbs.dreamstime.com/z/boy-helping-his-friend-doing-her-homework-vector-illustration-happy-assignment-books-classroom-table-colorful-kids-482020144.jpg"
+  },
+  "they-wash-the-dishes": {
+    "key": "they-dishes",
+    "idx": 2,
+    "source_url": "https://thumbs.dreamstime.com/z/boy-girl-washing-dishes-kitchen-sink-teamwork-household-chores-kids-helping-domestic-work-clean-children-436101104.jpg"
+  },
+  "he-fly-a-kite": {
+    "key": "boy-kite",
+    "idx": 0,
+    "source_url": "https://static.vecteezy.com/system/resources/previews/020/119/228/original/spring-boy-flying-a-kite-cartoon-colored-clipart-free-vector.jpg"
+  },
+  "they-have-a-snack": {
+    "key": "they-snack",
+    "idx": 0,
+    "source_url": "https://thumbs.dreamstime.com/z/cartoon-children-enjoying-snacks-together-diverse-kids-having-fun-childhood-memories-two-cute-snack-happy-illustration-378578157.jpg"
+  },
+  "they-sweep-the-floor": {
+    "key": "they-sweep",
+    "idx": 0,
+    "source_url": "https://thumbs.dreamstime.com/z/cheerful-cartoon-children-cleaning-together-broom-mop-bright-environment-two-boy-girl-depicted-composition-396071952.jpg"
+  }
+}

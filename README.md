@@ -8,6 +8,7 @@ A two-team classroom quiz board game for the projector. Pick the topic on the fi
 |---|---|
 | Unit 1 & 2 · Family & Healthy Food (36 questions) | https://haiduc0147.github.io/unit1-2-quiz-game/?topic=unit1-2 |
 | Unit 3 · The Weather & Free Time (30 questions: 60% vocabulary, 40% model sentences) | https://haiduc0147.github.io/unit1-2-quiz-game/?topic=unit3 |
+| Unit 4 · After School (36 questions: 14 vocabulary, 22 model sentences) | https://haiduc0147.github.io/unit1-2-quiz-game/?topic=unit4 |
 
 **Hear the sounds:** https://haiduc0147.github.io/unit1-2-quiz-game/sounds.html
 

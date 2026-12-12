@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz Quest · Question list</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1f1640; --muted: #6d6694; --line: #e7e2ff; --violet: #6c4dff; --ok: #18c27a;
+      --display: "Fredoka", "Nunito", system-ui, sans-serif; --text: "Nunito", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--text); color: var(--ink); background: #f5f3ff; }
+    header {
+      position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 2px solid var(--line);
+      padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+    }
+    h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 28px; color: var(--violet); }
+    h1 span { color: var(--ink); font-weight: 600; }
+    .tabs, .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tools { margin-left: auto; }
+    button {
+      font: 600 16px var(--display); color: var(--ink); cursor: pointer;
+      padding: 8px 16px; border-radius: 999px; border: 2px solid var(--line); background: #faf9ff;
+    }
+    button.sel { background: var(--violet); border-color: var(--violet); color: #fff; }
+    main { max-width: 1100px; margin: 0 auto; padding: 20px 24px 60px; }
+    .summary { color: var(--muted); font-weight: 800; margin: 0 0 18px; }
+    h2 {
+      font-family: var(--display); font-weight: 600; font-size: 22px; margin: 28px 0 12px;
+      display: flex; align-items: baseline; gap: 10px;
+    }
+    h2 small { color: var(--muted); font: 700 15px var(--text); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+    .q {
+      background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px; break-inside: avoid;
+    }
+    .q-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .num {
+      font: 700 18px var(--display); color: #fff; background: var(--violet);
+      min-width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    }
+    .pill { font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #f1edff; color: var(--violet); }
+    .pill.lv { background: #fff4d6; color: #a86b00; }
+    .q img { width: 100%; aspect-ratio: 900 / 680; object-fit: contain; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+    .q-text { font: 600 20px var(--display); line-height: 1.25; }
+    ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    li { display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; border-radius: 10px; background: #faf9ff; font-weight: 700; }
+    li b { font-family: var(--display); color: var(--muted); }
+    li.correct { background: #e3f9ee; color: #0d7a4b; }
+    li.correct b { color: var(--ok); }
+    li.correct::after { content: "✓"; margin-left: auto; font-weight: 800; color: var(--ok); }
+    .write { padding: 8px 10px; border-radius: 10px; background: #e3f9ee; color: #0d7a4b; font-weight: 800; }
+    body.hide li.correct { background: #faf9ff; color: inherit; }
+    body.hide li.correct b { color: var(--muted); }
+    body.hide li.correct::after, body.hide .write { visibility: hidden; }
+    @media print {
+      header { position: static; border: 0; }
+      .tabs, .tools { display: none; }
+      body { background: #fff; }
+      main { padding-top: 0; }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .q { border-width: 1px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Quiz<span>Quest</span> · Question list</h1>
+    <div class="tabs" id="tabs"></div>
+    <div class="tools">
+      <button id="hideBtn">🙈 Hide answers</button>
+      <button onclick="print()">🖨 Print</button>
+      <a href="index.html" id="playLink"><button>▶ Play this topic</button></a>
+    </div>
+  </header>
+  <main id="list"></main>
+
+  <!-- Same topic files as the game -->
+  <script src="topics/unit1-2.js"></script>
+  <script src="topics/unit3.js"></script>
+  <script src="topics/unit4.js"></script>
+  <script>
+    (() => {
+      const QUIZZES = window.QUIZZES || [];
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const key = q => q.key || q.id;
+      const LEVELS = { 1: 'Easy · 10', 2: 'Medium · 15', 3: 'Hard · 20' };
+      let quiz = QUIZZES.find(q => key(q) === new URLSearchParams(location.search).get('topic')) || QUIZZES[0];
+
+      function render() {
+        document.title = 'Question list · ' + quiz.title;
+        document.getElementById('playLink').href = 'index.html?topic=' + encodeURIComponent(key(quiz));
+        document.getElementById('tabs').innerHTML = QUIZZES.map((q, i) =>
+          `<button data-i="${i}" class="${q === quiz ? 'sel' : ''}">${esc(q.emoji || '')} ${esc(q.title)}</button>`).join('');
+
+        // Group questions by their topic label, keeping file order.
+        const groups = [];
+        quiz.questions.forEach(q => {
+          let g = groups.find(x => x.name === q.topic);
+          if (!g) groups.push(g = { name: q.topic, items: [] });
+          g.items.push(q);
+        });
+        const withImg = quiz.questions.filter(q => q.img).length;
+        document.getElementById('list').innerHTML = `
+          <p class="summary">${esc(quiz.subtitle)} · ${quiz.questions.length} questions · ${withImg} with pictures</p>
+          ${groups.map(g => `
+            <h2>${esc(g.name)} <small>${g.items.length} question${g.items.length === 1 ? '' : 's'}</small></h2>
+            <div class="grid">${g.items.map(card).join('')}</div>`).join('')}`;
+      }
+
+      function card(q) {
+        const body = q.options
+          ? `<ol>${q.options.map((o, k) => `<li class="${k === q.answer ? 'correct' : ''}"><b>${'ABCD'[k]}</b>${esc(o)}</li>`).join('')}</ol>`
+          : `<div class="write">✍️ ${esc(q.answer)}${q.alt ? ` <small>(also: ${esc(q.alt)})</small>` : ''}</div>`;
+        return `<article class="q">
+          <div class="q-head"><span class="num">${q.id}</span><span class="pill lv">${LEVELS[q.level || 1]}</span></div>
+          ${q.img ? `<img src="${esc(q.img)}" alt="" loading="lazy">` : ''}
+          <div class="q-text">${esc(q.q)}</div>
+          ${q.cue ? `<div class="pill">💡 ${esc(q.cue)}</div>` : ''}
+          ${body}
+        </article>`;
+      }
+
+      document.getElementById('tabs').addEventListener('click', e => {
+        const b = e.target.closest('[data-i]');
+        if (!b) return;
+        quiz = QUIZZES[+b.dataset.i];
+        const url = new URL(location.href);
+        url.searchParams.set('topic', key(quiz));
+        history.replaceState(null, '', url);
+        render();
+        scrollTo(0, 0);
+      });
+      document.getElementById('hideBtn').addEventListener('click', e => {
+        const hide = document.body.classList.toggle('hide');
+        e.currentTarget.textContent = hide ? '👀 Show answers' : '🙈 Hide answers';
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
