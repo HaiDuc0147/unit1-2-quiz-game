@@ -344,7 +344,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   position: absolute; inset: 0; border: 0; padding: 0; cursor: pointer; border-radius: 50% 50% 50% 50% / 44% 44% 56% 56%;
   background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0) 30%), var(--bc);
   box-shadow: inset -10px -14px 0 rgba(0, 0, 0, .12), 0 12px 18px rgba(0, 0, 0, .25);
-  animation: bob 2.4s ease-in-out infinite; transition: transform .15s;
+  animation: balloon-bob 2.4s ease-in-out infinite; transition: transform .15s;
 }
 .balloon.red { --bc: #ff4d5e; }
 .balloon.blue { --bc: #2f9bff; animation-delay: -.8s; }
@@ -353,15 +353,15 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .balloon::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -8px; border: 8px solid transparent; border-top-width: 0; border-bottom: 10px solid var(--bc); }
 .balloon:not(:disabled):hover { transform: scale(1.08); }
 .balloon:disabled { cursor: default; }
-@keyframes bob { 50% { translate: 0 -8px; } }
+@keyframes balloon-bob { 50% { translate: 0 -8px; } }
 .b-prize { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: clamp(30px, 4.5vw, 46px); color: #fff; text-shadow: 0 3px 0 rgba(0, 0, 0, .2); opacity: 0; pointer-events: none; }
-.b-slot.popped .balloon { animation: pop .28s ease-out forwards; }
-.b-slot.popped .b-prize { opacity: 1; font-size: clamp(40px, 6vw, 62px); animation: prize-in .4s .2s cubic-bezier(.2, 1.6, .4, 1) backwards; }
+.b-slot.popped .balloon { animation: balloon-pop .28s ease-out forwards; }
+.b-slot.popped .b-prize { opacity: 1; font-size: clamp(40px, 6vw, 62px); animation: balloon-prize .4s .2s cubic-bezier(.2, 1.6, .4, 1) backwards; }
 .b-slot.missed .balloon { animation: none; transform: scale(.8); filter: brightness(.82); }
 .b-slot.missed .b-prize { opacity: .95; transition: opacity .4s .7s; }
 .b-slot.still .balloon, .b-slot.still .b-prize { animation-duration: 0s; animation-delay: 0s; transition: none; }
-@keyframes pop { 40% { transform: scale(1.35); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; visibility: hidden; } }
-@keyframes prize-in { from { transform: scale(0); } }
+@keyframes balloon-pop { 40% { transform: scale(1.35); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; visibility: hidden; } }
+@keyframes balloon-prize { from { transform: scale(0); } }
 .sp-title { font-family: var(--display); font-weight: 700; font-size: clamp(38px, 6vw, 60px); line-height: 1; text-shadow: 0 4px 0 rgba(0, 0, 0, .15); }
 .sp-text { font-size: clamp(22px, 2.8vw, 30px); font-weight: 800; margin: 14px 0 26px; }
 .sp-text b { font-family: var(--display); font-weight: 700; }
