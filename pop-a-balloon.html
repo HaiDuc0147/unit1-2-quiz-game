@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz Quest · How Pop a Balloon works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261212d">
+  <style>
+    :root {
+      --ink: #1f1640; --muted: #6d6694; --line: #e7e2ff; --violet: #6c4dff;
+      --display: "Fredoka", "Nunito", system-ui, sans-serif; --text: "Nunito", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: auto; }
+    body { margin: 0; font-family: var(--text); color: var(--ink); background: #f5f3ff; overflow: auto; }
+    header { background: #fff; border-bottom: 2px solid var(--line); padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+    h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 28px; color: var(--violet); }
+    h1 span { color: var(--ink); font-weight: 600; }
+    header nav { margin-left: auto; display: flex; gap: 8px; }
+    header a { text-decoration: none; font: 600 16px var(--display); color: var(--ink); padding: 8px 16px; border-radius: 999px; border: 2px solid var(--line); background: #faf9ff; }
+    main { max-width: 1100px; margin: 0 auto; padding: 20px 24px 60px; }
+    h2 { font: 600 24px var(--display); margin: 30px 0 12px; }
+    .lead { color: var(--muted); font-weight: 800; margin: 0; }
+
+    /* The card, as it looks in the game (balloon styles come from style.css) */
+    .demo { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+    @media (max-width: 820px) { .demo { grid-template-columns: 1fr; } }
+    .sp { border-radius: 30px; padding: 26px 24px 30px; color: #fff; text-align: center; background: linear-gradient(135deg, #3a6dff, #00c2a8); box-shadow: 0 14px 30px rgba(40, 20, 120, .22); }
+    .sp .sp-title { font-size: 50px; }
+    .sp .sp-text { font-size: 24px; margin: 14px 0 22px; min-height: 66px; }
+    .okbtn { font: 600 22px var(--display); color: var(--ink); background: #fff; border: 0; border-radius: 999px; padding: 12px 28px; cursor: pointer; box-shadow: 0 6px 0 rgba(0, 0, 0, .18); }
+    .hidden { visibility: hidden; }
+
+    .side { background: #fff; border: 2px solid var(--line); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .score { display: flex; align-items: center; gap: 14px; }
+    .score .av { font-size: 44px; }
+    .score .name { font: 600 18px var(--display); color: var(--muted); }
+    .score .pts { font: 700 44px var(--display); line-height: 1; }
+    .score .plus { font: 700 26px var(--display); color: #18c27a; opacity: 0; transition: opacity .3s; }
+    .score .plus.show { opacity: 1; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat { background: #faf9ff; border-radius: 14px; padding: 10px; text-align: center; font-weight: 800; color: var(--muted); font-size: 13px; }
+    .stat b { display: block; font: 700 26px var(--display); color: var(--ink); }
+    .log { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; max-height: 170px; overflow: auto; font-weight: 700; }
+    .log li { padding: 6px 10px; border-radius: 10px; background: #faf9ff; }
+    .log li.win { background: #e3f9ee; color: #0d7a4b; }
+    .side label { font-weight: 800; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .step { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 16px; }
+    .step .n { font: 700 18px var(--display); color: #fff; background: var(--violet); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px; }
+    .step h3 { margin: 0 0 4px; font: 600 20px var(--display); }
+    .step p { margin: 0; font-weight: 700; color: var(--muted); line-height: 1.45; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 2px solid var(--line); border-radius: 18px; overflow: hidden; }
+    th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 700; }
+    th { font-family: var(--display); font-weight: 600; color: var(--muted); background: #faf9ff; }
+    tr:last-child td { border-bottom: 0; }
+    td.yes { color: #0d7a4b; }
+    kbd { font: 700 14px var(--text); background: #f1edff; color: var(--violet); border-radius: 8px; padding: 2px 8px; }
+    ul { margin: 0; padding-left: 22px; font-weight: 700; line-height: 1.7; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Quiz<span>Quest</span> · How Pop a Balloon works</h1>
+    <nav><a href="surprises.html">All surprise cards</a><a href="index.html">▶ Play</a></nav>
+  </header>
+  <main>
+    <p class="lead">🎈 Pop a Balloon is a surprise card. The team picks a red, blue or yellow balloon and wins the points hidden inside.</p>
+
+    <h2>Try it</h2>
+    <div class="demo">
+      <div class="sp">
+        <div class="sp-label">Surprise card</div>
+        <div class="balloons" id="balloons"></div>
+        <div class="sp-title" id="title">Pop a Balloon!</div>
+        <div class="sp-text" id="text"></div>
+        <button class="okbtn hidden" id="ok">Okay! ✨</button>
+      </div>
+
+      <div class="side">
+        <div class="score">
+          <div class="av">🦊</div>
+          <div><div class="name">Team Fox</div><div class="pts" id="pts">0</div></div>
+          <div class="plus" id="plus"></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="sPops">0</b>pops</div>
+          <div class="stat"><b id="sBest">0</b>times +20</div>
+          <div class="stat"><b id="sAvg">0</b>average</div>
+        </div>
+        <ul class="log" id="log"></ul>
+        <label><input type="checkbox" id="sound" checked> Sound</label>
+      </div>
+    </div>
+
+    <h2>Step by step</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Open the card</h3><p>A team picks a number and finds three balloons: red, blue and yellow.</p></div>
+      <div class="step"><div class="n">2</div><h3>The team chooses</h3><p>Students say “Red!”, “Blue!” or “Yellow!”. You tap that balloon, or press <kbd>R</kbd>, <kbd>B</kbd> or <kbd>Y</kbd>.</p></div>
+      <div class="step"><div class="n">3</div><h3>Pop!</h3><p>The balloon pops and shows its points. The other two balloons show what was inside them.</p></div>
+      <div class="step"><div class="n">4</div><h3>Press Okay</h3><p>“Okay! ✨” (or <kbd>Enter</kbd>) adds the points and the turn passes to the other team.</p></div>
+    </div>
+
+    <h2>Good to know</h2>
+    <ul>
+      <li>The three balloons always hide 5, 10 and 20 points, in a random order each time.</li>
+      <li>Every balloon wins something, so no team loses points or gets nothing.</li>
+      <li>The result is saved as soon as a balloon pops, so refreshing the page cannot change it.</li>
+      <li>It appears as often as the card it replaced (2 of every 14 surprise cards).</li>
+    </ul>
+  </main>
+
+  <script src="sounds.js?v=20261212d"></script>
+  <script>
+    // Same rules as the Pop a Balloon card in game.js.
+    const PTS = [5, 10, 20], COLORS = ['red', 'blue', 'yellow'], $ = id => document.getElementById(id);
+    const sfx = createSounds(() => $('sound').checked);
+    const ASK = '<b>🦊 Team Fox</b>, pick a balloon!<br>Red, blue or yellow?';
+    let score = 0, pops = 0, best = 0, pending = null;
+
+    function reset() {
+      pending = null;
+      $('balloons').innerHTML = COLORS.map((c, k) => `<div class="b-slot"><button class="balloon ${c}" data-k="${k}" title="${c}"></button><span class="b-prize"></span></div>`).join('');
+      $('balloons').querySelectorAll('.balloon').forEach(b => b.addEventListener('click', () => pop(+b.dataset.k)));
+      $('title').textContent = 'Pop a Balloon!';
+      $('text').innerHTML = ASK;
+      $('ok').classList.add('hidden');
+    }
+
+    function pop(k) {
+      if (pending) return;
+      const prizes = PTS.slice().sort(() => Math.random() - 0.5);
+      pending = { k, won: prizes[k] };
+      sfx.pop(); setTimeout(sfx.star, 250);
+      $('balloons').querySelectorAll('.b-slot').forEach((slot, j) => {
+        slot.querySelector('.balloon').disabled = true;
+        slot.querySelector('.b-prize').textContent = '+' + prizes[j];
+        slot.classList.add(j === k ? 'popped' : 'missed');
+      });
+      $('title').textContent = 'Pop! +' + pending.won;
+      $('text').innerHTML = `<b>🦊 Team Fox</b> gets <b>+${pending.won}</b> points!`;
+      $('ok').classList.remove('hidden');
+    }
+
+    function okay() {
+      if (!pending) return;
+      const { k, won } = pending;
+      pops++; score += won; if (won === 20) best++;
+      sfx.coins();
+      $('pts').textContent = score; $('sPops').textContent = pops; $('sBest').textContent = best; $('sAvg').textContent = (score / pops).toFixed(1);
+      $('plus').textContent = '+' + won; $('plus').classList.add('show');
+      setTimeout(() => $('plus').classList.remove('show'), 1200);
+      const li = document.createElement('li');
+      li.className = won === 20 ? 'win' : '';
+      li.textContent = `Pop ${pops}: ${COLORS[k]} balloon → +${won}`;
+      $('log').prepend(li);
+      reset();
+    }
+
+    $('ok').addEventListener('click', okay);
+    addEventListener('keydown', e => {
+      const k = e.key.toLowerCase(), i = 'rby'.indexOf(k);
+      if (k.length === 1 && i >= 0) pop(i);
+      else if (k === 'enter' && pending) { e.preventDefault(); okay(); }
+    });
+    reset();
+  </script>
+</body>
+</html>

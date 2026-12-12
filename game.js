@@ -20,7 +20,8 @@
   const TIMERS = [0, 20, 30, 60];
   const LEVEL_PTS = { 1: 10, 2: 15, 3: 20 };
   const MYSTERY_PTS = [5, 10, 15, 20, 25];
-  const COIN_PTS = 15;
+  const BALLOON_PTS = [5, 10, 20];                // hidden in the three balloons, in a random order
+  const BALLOON_COLORS = ['red', 'blue', 'yellow'];
   const CARD_COLORS = [
     ['#7b5cff', '#a46bff'], ['#2f7bff', '#4cc4ff'], ['#ff4f9a', '#ff8ac0'],
     ['#5a46e8', '#3fb4ff'], ['#c04dff', '#ff6fb5'], ['#2a9df4', '#6a5cff'],
@@ -53,10 +54,10 @@
       text: () => `Both teams <b>swap</b> their scores!`,
       apply: (g) => { const [x, y] = g.scores; g.scores = [y, x]; return [[0, y - x], [1, x - y]]; },
     },
-    coin: {
-      emoji: '🪙', title: 'Coin Flip!', s: ['#3a6dff', '#00c2a8'], weight: 2, good: true, flip: true,
-      text: (t) => `<b>${t}</b>, heads or tails?<br>Guess right for <b>+${COIN_PTS}</b> points!`,
-      apply: (g, a, b, n, c) => { if (c.flip !== c.pick) return []; g.scores[a] += COIN_PTS; return [[a, COIN_PTS]]; },
+    balloon: {
+      emoji: '🎈', title: 'Pop a Balloon!', s: ['#3a6dff', '#00c2a8'], weight: 2, good: true, choose: true,
+      text: (t) => `<b>${t}</b>, pick a balloon!<br>Red, blue or yellow?`,
+      apply: (g, a, b, n, c) => { const p = c.prizes[c.pick]; g.scores[a] += p; return [[a, p]]; },
     },
     again: {
       emoji: '🎈', title: 'Free Turn!', s: ['#20c997', '#2f7bff'], weight: 2, keepTurn: true, good: true,
@@ -252,7 +253,7 @@
   $('#startBtn').addEventListener('click', () => { newGame(); startGame(); });
   $('#resumeBtn').addEventListener('click', () => {
     G = load('game');
-    G.cards.forEach(c => { if (c.sp === 'rocket') c.sp = 'coin'; });   // games saved before Coin Flip replaced Rocket Boost
+    G.cards.forEach(c => { if (c.sp === 'rocket' || c.sp === 'coin') { c.sp = 'balloon'; delete c.pick; delete c.flip; } });   // games saved before Pop a Balloon
     startGame();
   });
 
@@ -495,26 +496,24 @@
     closeModal();
   }
 
-  const COIN_HTML = `<div class="coin-wrap"><div class="coin">
-    <div class="face"><span>😀</span><small>HEADS</small></div>
-    <div class="face back"><span>🐾</span><small>TAILS</small></div></div></div>`;
+  const BALLOONS_HTML = `<div class="balloons">${BALLOON_COLORS.map((col, k) =>
+    `<div class="b-slot"><button class="balloon ${col}" data-k="${k}" title="${col}"></button><span class="b-prize"></span></div>`).join('')}</div>`;
 
   function showSpecial(i) {
     const c = G.cards[i], sp = SPECIALS[c.sp], a = G.turn, b = 1 - a;
     const ta = `${G.teams[a].avatar} ${esc(G.teams[a].name)}`, tb = `${G.teams[b].avatar} ${esc(G.teams[b].name)}`;
     const card = openModal(`
       <div class="sp-label">Surprise card ${i + 1}</div>
-      ${sp.flip ? COIN_HTML : `<div class="sp-emoji">${sp.emoji}</div>`}
+      ${sp.choose ? BALLOONS_HTML : `<div class="sp-emoji">${sp.emoji}</div>`}
       <div class="sp-title">${sp.title}</div>
       <div class="sp-text">${sp.text(ta, tb, c.amount)}</div>
-      ${sp.flip ? `<div class="coin-picks"><button class="btn big light coin-pick" data-side="heads">😀 Heads</button><button class="btn big light coin-pick" data-side="tails">🐾 Tails</button></div>` : ''}
-      <button class="btn big light sp-ok${sp.flip ? ' hidden' : ''}">Okay! ✨</button>`, 'special' + (sp.shake ? ' shake' : ''));
+      <button class="btn big light sp-ok${sp.choose ? ' hidden' : ''}">Okay! ✨</button>`, 'special' + (sp.shake ? ' shake' : ''));
     card.style.setProperty('--s1', sp.s[0]);
     card.style.setProperty('--s2', sp.s[1]);
     card.querySelector('.sp-ok').addEventListener('click', applySpecial);
-    if (sp.flip) {
-      card.querySelectorAll('.coin-pick').forEach(b => b.addEventListener('click', () => flipCoin(i, b.dataset.side)));
-      if (c.flip) showCoinResult(i, false);   // already flipped (reopened): show the result
+    if (sp.choose) {
+      card.querySelectorAll('.balloon').forEach(el => el.addEventListener('click', () => popBalloon(i, +el.dataset.k)));
+      if (c.prizes) showBalloonResult(i, false);   // already popped (reopened): show the result
       return;
     }
     setTimeout(() => {
@@ -523,40 +522,37 @@
     }, 450);
   }
 
-  // Coin Flip: the team picks a side, the coin flips, then "Okay!" gives the points for a right guess.
-  function flipCoin(i, side) {
+  // Pop a Balloon: the team picks one of three balloons, it pops and shows its points, then "Okay!" gives them.
+  function popBalloon(i, k) {
     const c = G.cards[i];
-    if (c.flip || current.flipping) return;
-    c.pick = side;
-    c.flip = Math.random() < 0.5 ? 'heads' : 'tails';
+    if (c.prizes) return;
+    c.pick = k;
+    c.prizes = shuffle(BALLOON_PTS.slice());
     save();
-    current.flipping = true;
-    const card = $('#modalCard');
-    card.querySelectorAll('.coin-pick').forEach(b => { b.disabled = true; b.classList.toggle('chosen', b.dataset.side === side); });
-    card.querySelector('.sp-title').textContent = side === 'heads' ? 'You say heads…' : 'You say tails…';
-    card.querySelector('.coin').style.transform = `rotateY(${c.flip === 'heads' ? 1800 : 1980}deg)`;
-    sfx.coin();
-    setTimeout(() => { if (current && current.index === i) showCoinResult(i, true); }, 1700);
+    sfx.pop();
+    showBalloonResult(i, true);
   }
 
-  function showCoinResult(i, fresh) {
-    const c = G.cards[i], a = G.turn, heads = c.flip === 'heads', win = c.flip === c.pick;
-    const card = $('#modalCard'), coin = card.querySelector('.coin');
-    current.flipping = false;
-    if (!fresh) { coin.style.transition = 'none'; coin.style.transform = `rotateY(${heads ? 0 : 180}deg)`; }
-    card.querySelector('.sp-title').textContent = (heads ? "It's heads!" : "It's tails!");
-    card.querySelector('.sp-text').innerHTML = win
-      ? `Great guess! <b>${G.teams[a].avatar} ${esc(G.teams[a].name)}</b> gets <b>+${COIN_PTS}</b> points!`
-      : `You said <b>${c.pick}</b>. No points this time. Good try!`;
-    card.querySelector('.coin-picks').classList.add('hidden');
+  function showBalloonResult(i, fresh) {
+    const c = G.cards[i], a = G.turn, won = c.prizes[c.pick];
+    const card = $('#modalCard');
+    card.querySelectorAll('.b-slot').forEach((slot, k) => {
+      const el = slot.querySelector('.balloon');
+      el.disabled = true;
+      slot.querySelector('.b-prize').textContent = '+' + c.prizes[k];
+      slot.classList.add(k === c.pick ? 'popped' : 'missed');
+      if (!fresh) slot.classList.add('still');
+    });
+    card.querySelector('.sp-title').textContent = `Pop! +${won}`;
+    card.querySelector('.sp-text').innerHTML = `<b>${G.teams[a].avatar} ${esc(G.teams[a].name)}</b> gets <b>+${won}</b> points!`;
     card.querySelector('.sp-ok').classList.remove('hidden');
-    if (fresh) { if (win) { sfx.star(); confetti.burst(90); } else sfx.tails(); }
+    if (fresh) { setTimeout(sfx.star, 250); confetti.burst(90); }
   }
 
   function applySpecial() {
-    if (!current || current.flipping) return;
+    if (!current) return;
     const i = current.index, c = G.cards[i], sp = SPECIALS[c.sp], a = G.turn;
-    if (sp.flip && !c.flip) return;   // the team must pick heads or tails first
+    if (sp.choose && !c.prizes) return;   // the team must pick a balloon first
     const deltas = sp.apply(G, a, 1 - a, c.amount, c);
     c.opened = true;
     c.result = { team: a, sp: c.sp };
@@ -642,7 +638,7 @@
     const k = e.key.toLowerCase();
     if (c.kind === 'sp') {
       if (k === 'enter' || k === ' ') { e.preventDefault(); applySpecial(); }
-      else if (SPECIALS[c.sp].flip && (k === 'h' || k === 't')) flipCoin(current.index, k === 'h' ? 'heads' : 'tails');
+      else if (SPECIALS[c.sp].choose && k.length === 1 && 'rby123'.includes(k)) popBalloon(current.index, 'rby123'.indexOf(k) % 3);
       return;
     }
     if (k === ' ' || k === 'enter') {
