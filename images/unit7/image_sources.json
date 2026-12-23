@@ -1,0 +1,95 @@
+{
+  "women": {
+    "key": "women",
+    "idx": 0,
+    "source_url": "https://static.vecteezy.com/system/resources/previews/069/378/072/non_2x/two-women-standing-together-with-casual-clothing-in-friendly-pose-illustration-vector.jpg"
+  },
+  "men": {
+    "key": "men",
+    "idx": 6,
+    "source_url": "https://previews.123rf.com/images/alexutemov/alexutemov2405/alexutemov240500227/228923222-two-cartoon-male-friends-standing-together-smiling-adult-characters-casual-clothing-friendship.jpg"
+  },
+  "lake": {
+    "key": "lake",
+    "idx": 1,
+    "source_url": "https://thumbs.dreamstime.com/z/small-lake-reeds-vector-cartoon-style-illustration-white-background-image-isolated-your-design-needs-89115493.jpg"
+  },
+  "picnic-table": {
+    "key": "picnic-table",
+    "idx": 4,
+    "source_url": "https://thumbs.dreamstime.com/z/cartoon-picnic-table-illustration-isometric-view-thick-black-outline-isometric-cartoon-picnic-table-thick-black-407247904.jpg"
+  },
+  "children": {
+    "key": "children",
+    "idx": 5,
+    "source_url": "https://static.vecteezy.com/system/resources/previews/047/304/564/non_2x/group-of-four-happy-diverse-children-standing-together-and-smiling-vector.jpg"
+  },
+  "swings": {
+    "key": "swings",
+    "idx": 6,
+    "source_url": "https://static.vecteezy.com/system/resources/previews/086/169/662/non_2x/cute-yellow-playground-swing-set-illustration-children-outdoor-park-equipment-clipart-isolated-on-white-background-vector.jpg"
+  },
+  "slide": {
+    "key": "slide",
+    "idx": 4,
+    "source_url": "https://static.vecteezy.com/system/resources/previews/077/062/904/non_2x/colorful-playground-slide-cartoon-illustration-isolated-on-white-free-vector.jpg"
+  },
+  "seesaw": {
+    "key": "seesaw",
+    "idx": 0,
+    "source_url": "https://static.vecteezy.com/system/resources/thumbnails/058/147/228/small_2x/playground-seesaw-illustration-on-white-background-vector.jpg"
+  },
+  "number-11": {
+    "rendered": true
+  },
+  "number-12": {
+    "rendered": true
+  },
+  "number-13": {
+    "rendered": true
+  },
+  "number-15": {
+    "rendered": true
+  },
+  "number-16": {
+    "rendered": true
+  },
+  "number-18": {
+    "rendered": true
+  },
+  "number-20": {
+    "rendered": true
+  },
+  "count-2-dogs": {
+    "rendered": true,
+    "count": 2
+  },
+  "count-12-birds": {
+    "rendered": true,
+    "count": 12
+  },
+  "count-1-cake": {
+    "rendered": true,
+    "count": 1
+  },
+  "count-15-flowers": {
+    "rendered": true,
+    "count": 15
+  },
+  "count-20-ducks": {
+    "rendered": true,
+    "count": 20
+  },
+  "count-7-children": {
+    "rendered": true,
+    "count": 7
+  },
+  "count-17-balls": {
+    "rendered": true,
+    "count": 17
+  },
+  "count-13-trees": {
+    "rendered": true,
+    "count": 13
+  }
+}
